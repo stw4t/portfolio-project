@@ -1,0 +1,54 @@
+<section class="contact-me" id="contact-me">
+  <div class="contact-me__container">
+    <h2 class="h2 black-h2">СВЯЖИТЕСЬ СО МНОЙ</h2>
+    <form class="contact-me__form" id="contact-me__form">
+      <div class="contact-me__form__field">
+        <label for="name" class="input-label">имя</label>
+        <input type="text" name="name" id="name" required class="input-field">
+      </div>
+      <div class="contact-me__form__field">
+        <label for="telegram" class="input-label">telegram</label>
+        <input type="text" name="telegram" id="telegram" required class="input-field">
+      </div>
+      <div class="contact-me__form__field">
+        <label for="message" class="input-label">ваш запрос</label>
+        <textarea name="message" id="message" required class="input-field_big"></textarea>
+      </div>
+      <button type="submit" form="contact-me__form" class="contact-me__button black-button">оставить заявку</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('contact-me__form');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = {
+      name: form.name.value.trim(),
+      telegram: form.telegram.value.trim(),
+      message: form.message.value.trim()
+    };
+
+    try {
+      const response = await fetch('/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        alert(result.message);
+        form.reset();
+      } else {
+        alert('Ошибка: ' + (result.message || 'Неизвестная ошибка'));
+      }
+    } catch (err) {
+      alert('Ошибка: ' + err.message);
+    }
+  });
+</script>
+

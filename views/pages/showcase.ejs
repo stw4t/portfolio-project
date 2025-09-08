@@ -1,0 +1,42 @@
+<%- include('../partials/head', { title: 'anastasia_i портфолио веб-дизайнера' }) %>
+<%- include('../partials/header') %>
+
+<section class="web-design-showcase">
+    <div class="section__decoration-container">
+        <div class="white-rectangle"></div>
+        <h2 class="thin-h2">ВЕБ-ДИЗАЙН</h2>
+        <div class="white-rectangle"></div>
+    </div>
+
+    <div class="showcase__all-projects web-design-projects">
+        <% images.filter(img => img.category === 'веб-дизайн').forEach(img => { %>
+            <div class="showcase__card">
+                <% if (img.cover) { %>
+                    <img class="showcase__card__cover" src="<%= img.cover %>" alt="обложка проекта">
+                <% } %>
+                <a class="showcase__card__label" href="/project/<%= img._id %>"><%= img.title %></a>
+            </div>
+        <% }) %>
+    </div>
+</section>
+
+<section class="infographics-showcase">
+    <div class="section__decoration-container">
+        <div class="white-rectangle"></div>
+        <h2 class="thin-h2">ИНФОГРАФИКА</h2>
+        <div class="white-rectangle"></div>
+    </div>
+    
+    <div class="showcase__all-projects infographics-projects">
+        <% images.filter(img => img.category === 'инфографика').forEach(img => { %>
+            <div class="showcase__card">
+                <% if (img.cover) { %>
+                    <img class="showcase__card__cover" src="<%= img.cover %>" alt="обложка проекта">
+                <% } %>
+                <a class="showcase__card__label" href="/project/<%= img._id %>"><%= img.title %></a>
+            </div>
+        <% }) %>
+    </div>
+</section>
+
+<%- include('../partials/footer') %>

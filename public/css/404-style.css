@@ -1,0 +1,69 @@
+.body {
+    font-family: 'Dimkin';
+    letter-spacing: -1px;
+    background-color: #0E0E0E;
+    color: #fff;
+    transform: scale(0.9);
+    transform-origin: top center;
+    height: 90vh;
+}
+
+.main-404__background-rectangles{
+    position: relative;
+    margin: 0 auto;
+    margin-top: 100px;
+    height: 836px;
+    z-index: 1;
+}
+
+.main-404__container {
+    position: absolute;
+    display: flex;
+    flex-direction: row;
+    z-index: 2;
+    top: 100px;
+    left: 200px;
+
+    width: 1520px;
+    justify-content: space-between;
+    
+}
+
+.main-404__text-container{
+    display: flex;
+    flex-direction: column;
+
+    height: 636px;
+    justify-content: space-between;
+    margin: auto 0;
+}
+
+.main-404__text {
+    font-weight: 300;
+    font-size: 36px;
+    margin: 0;
+}
+
+.main-404__h2 {
+    font-size: 404px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.main-404__go-back-button{
+    font-weight: 300;
+    font-size: 36px;
+    text-decoration: none;
+    margin: 0;
+
+    color: #fff;
+}
+
+.main-404__go-back-button:hover{
+    text-decoration: underline;
+}
+
+.main-404__main-image {
+    max-height: 836px;
+    width: auto;
+}

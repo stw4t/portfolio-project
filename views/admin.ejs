@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Загрузка изображений — админка</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 p-10">
+  <div class="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-lg">
+    <div class="flex space-x-4 mb-6">
+      <button id="tab-upload" class="tab-btn px-4 py-2 bg-blue-600 text-white rounded">Добавить проект</button>
+      <button id="tab-manage" class="tab-btn px-4 py-2 bg-gray-200 text-gray-800 rounded">Управление проектами</button>
+    </div>
+
+    <div id="upload-section">
+      <h1 class="text-2xl font-bold mb-4">Загрузить новый проект</h1>
+      <form id="upload-form" enctype="multipart/form-data">
+        <input type="hidden" name="_auth" value="mysecrettoken123">
+        <label class="block mb-2">Название проекта:</label>
+        <input type="text" name="title" required class="w-full border px-4 py-2 rounded mb-4">
+
+        <label class="block mb-2">Категория:</label>
+        <select name="category" required class="w-full border px-4 py-2 rounded mb-4">
+          <option value="">Выберите категорию</option>
+          <option value="инфографика">Инфографика</option>
+          <option value="веб-дизайн">Веб-дизайн</option>
+        </select>
+
+        <label class="block mb-2">Описание:</label>
+        <textarea name="description" rows="4" class="w-full border px-4 py-2 rounded mb-4"></textarea>
+
+        <label class="block mb-2">Обложка проекта:</label>
+        <input type="file" name="cover" accept="image/*" required class="mb-4 block">
+
+        <label class="block mb-2">Картинки:</label>
+        <div id="image-inputs">
+          <input type="file" name="images" accept="image/*" class="mb-4 block">
+        </div>
+
+        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Загрузить</button>
+      </form>
+    </div>
+
+    <div id="manage-section" class="hidden">
+      <h2 class="text-xl font-semibold mb-4">Список всех проектов</h2>
+      <ul>
+        <% projects.forEach(project => { %>
+          <li class="mb-2 border-b pb-2">
+            <strong><%= project.title %></strong>
+            (<%= new Date(project.date).toLocaleDateString('ru-RU') %>) — <%= project.category %><br>
+            <a href="/admin/admin_edit/<%= project._id %>" class="text-blue-600 underline">Редактировать</a>
+            |
+            <form class="delete-form inline" data-id="<%= project._id %>">
+              <button type="submit" class="text-red-600 underline cursor-pointer">Удалить</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const imageInputsContainer = document.getElementById('image-inputs');
+
+    imageInputsContainer.addEventListener('change', (e) => {
+        if (e.target.tagName === 'INPUT' && e.target.type === 'file') {
+        const allInputs = imageInputsContainer.querySelectorAll('input[type="file"]');
+        const lastInput = allInputs[allInputs.length - 1];
+        if (lastInput.files.length > 0) {
+            const newInput = document.createElement('input');
+            newInput.type = 'file';
+            newInput.name = 'images';
+            newInput.accept = 'image/*';
+            newInput.classList.add('mb-4', 'block');
+            imageInputsContainer.appendChild(newInput);
+        }
+        }
+    });
+
+    document.getElementById('upload-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const form = e.target;
+        const formData = new FormData(form);
+
+        try {
+        const res = await fetch('/upload', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (res.ok) {
+            alert('Проект успешно добавлен!');
+            form.reset();
+            location.reload();
+        } else {
+            const err = await res.text();
+            alert('Ошибка: ' + err);
+        }
+        } catch (err) {
+        console.error(err);
+        alert('Сетевая ошибка');
+        }
+    });
+
+    document.querySelectorAll('.delete-form').forEach(form => {
+        form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!confirm('Удалить проект?')) return;
+
+        const id = form.dataset.id;
+
+        try {
+            const res = await fetch(`/admin/delete/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+
+            if (data.success) {
+            form.closest('li').remove();
+            } else {
+            alert('Ошибка при удалении: ' + data.message);
+            }
+        } catch (err) {
+            alert('Ошибка сети');
+            console.error(err);
+        }
+        });
+    });
+
+    const tabUpload = document.getElementById('tab-upload');
+    const tabManage = document.getElementById('tab-manage');
+    const uploadSection = document.getElementById('upload-section');
+    const manageSection = document.getElementById('manage-section');
+
+    tabUpload.addEventListener('click', () => {
+        tabUpload.classList.replace('bg-gray-200', 'bg-blue-600');
+        tabUpload.classList.replace('text-gray-800', 'text-white');
+        tabManage.classList.replace('bg-blue-600', 'bg-gray-200');
+        tabManage.classList.replace('text-white', 'text-gray-800');
+        uploadSection.classList.remove('hidden');
+        manageSection.classList.add('hidden');
+    });
+
+    tabManage.addEventListener('click', () => {
+        tabManage.classList.replace('bg-gray-200', 'bg-blue-600');
+        tabManage.classList.replace('text-gray-800', 'text-white');
+        tabUpload.classList.replace('bg-blue-600', 'bg-gray-200');
+        tabUpload.classList.replace('text-white', 'text-gray-800');
+        manageSection.classList.remove('hidden');
+        uploadSection.classList.add('hidden');
+    });
+    </script>
+
+
+</body>
+</html>

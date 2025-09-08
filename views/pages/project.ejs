@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title: 'anastasia_i портфолио веб-дизайнера' }) %>
+<%- include('../partials/header') %>
+
+<section class="project">
+  <a class="project__go-back-button text-button" href="/showcase">&#8592 назад</a>
+  
+  <div class="project__container">
+    <h2 class="h2 project__name"><%= project.title %></h2>
+    <p class="text project__description"><%= project.description %></p>
+
+    <% if (project.paths && project.paths.length) { %>
+        <div class="project__images">
+            <% project.paths.forEach(img => { %>
+            <img class="project__image" src="<%= img %>" alt="изображение проекта">
+            <% }) %>
+        </div>
+    <% } else { %>
+        <p class="text">Нет изображений</p>
+    <% } %>
+
+
+    <p class="text project__date"><%= new Date(project.date).toLocaleDateString('ru-RU') %></p>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

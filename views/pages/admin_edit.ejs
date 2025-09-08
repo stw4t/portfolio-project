@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Редактировать проект</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 p-10">
+  <div class="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-lg">
+
+    <a href="/admin" class="inline-block mb-6 text-blue-600 hover:underline">&larr; Назад в админку</a>
+
+    <h1 class="text-2xl font-bold mb-4">Редактировать проект</h1>
+
+    <form id="edit-form" action="/admin/admin_edit/<%= project._id %>" method="POST" enctype="multipart/form-data">
+      <label class="block mb-2">Название:</label>
+      <input type="text" name="title" value="<%= project.title %>" required class="w-full border px-4 py-2 rounded mb-4">
+
+      <label class="block mb-2">Категория:</label>
+      <select name="category" required class="w-full border px-4 py-2 rounded mb-4">
+        <option value="инфографика" <%= project.category === 'инфографика' ? 'selected' : '' %>>Инфографика</option>
+        <option value="веб-дизайн" <%= project.category === 'веб-дизайн' ? 'selected' : '' %>>Веб-дизайн</option>
+      </select>
+
+      <label class="block mb-2">Описание:</label>
+      <textarea name="description" rows="4" class="w-full border px-4 py-2 rounded mb-4"><%= project.description %></textarea>
+
+      <label class="block mb-2">Текущая обложка:</label>
+      <img id="current-cover" src="<%= project.cover %>" class="w-40 mb-2 rounded" alt="cover">
+      <input type="file" name="cover" accept="image/*" class="mb-4 block">
+
+      <label class="block mb-2">Картинки проекта:</label>
+<div class="grid grid-cols-2 gap-4 mb-4" id="images-container">
+  <% project.paths.forEach((imgPath, index) => { %>
+    <div class="relative">
+      <img src="<%= imgPath %>" class="rounded shadow">
+      <button type="button" class="remove-image absolute top-1 right-1 bg-red-600 text-white px-2 py-1 rounded text-xs" data-index="<%= index %>">Удалить</button>
+    </div>
+  <% }) %>
+</div>
+
+      <input type="hidden" name="removeIndexes" id="removeIndexes">
+
+      <label class="block mb-2">Добавить новые картинки:</label>
+      <div id="image-inputs">
+        <input type="file" name="images" accept="image/*" class="mb-4 block">
+      </div>
+
+      <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Сохранить</button>
+    </form>
+
+    <div id="response-message" class="mt-4"></div>
+  </div>
+
+  <script>
+  const form = document.getElementById('edit-form');
+  const responseMessage = document.getElementById('response-message');
+  const removeIndexes = [];
+
+  document.querySelectorAll('.remove-image').forEach(button => {
+    button.addEventListener('click', () => {
+      const index = button.dataset.index;
+      removeIndexes.push(index);
+      button.parentElement.remove();
+      document.getElementById('removeIndexes').value = JSON.stringify(removeIndexes);
+    });
+  });
+
+  document.getElementById('image-inputs').addEventListener('change', (e) => {
+    if (e.target.tagName === 'INPUT' && e.target.type === 'file') {
+      const lastInput = e.target;
+      if (lastInput.files.length > 0) {
+        const newInput = document.createElement('input');
+        newInput.type = 'file';
+        newInput.name = 'images';
+        newInput.accept = 'image/*';
+        newInput.classList.add('mb-4', 'block');
+        document.getElementById('image-inputs').appendChild(newInput);
+      }
+    }
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    formData.set('removeIndexes', JSON.stringify(removeIndexes));
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        responseMessage.innerHTML = `
+          <div class="bg-green-100 text-green-800 p-4 rounded shadow mt-4">
+            Проект успешно обновлён!
+          </div>
+        `;
+
+        const coverInput = document.querySelector('input[name="cover"]');
+        if (coverInput && coverInput.files.length > 0) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.querySelector('img[alt="cover"]').src = reader.result;
+          };
+          reader.readAsDataURL(coverInput.files[0]);
+        }
+
+        const container = document.querySelector('.grid.grid-cols-2');
+        const imageInputs = document.querySelectorAll('input[name="images"]');
+        imageInputs.forEach(input => {
+          if (input.files.length > 0) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const div = document.createElement('div');
+              div.className = "relative";
+              div.innerHTML = `
+                <img src="${reader.result}" class="rounded shadow">
+                <span class="absolute top-1 right-1 bg-gray-300 text-xs text-black px-2 py-1 rounded">Новая</span>
+              `;
+              container.appendChild(div);
+            };
+            reader.readAsDataURL(input.files[0]);
+          }
+        });
+
+        document.querySelectorAll('input[name="images"]').forEach((input, i) => {
+          if (i > 0) input.remove(); 
+        });
+
+        const firstImageInput = document.querySelector('input[name="images"]');
+        if (firstImageInput) firstImageInput.value = '';
+
+        removeIndexes.length = 0;
+        document.getElementById('removeIndexes').value = '';
+
+      } else {
+        throw new Error(result.message || 'Неизвестная ошибка');
+      }
+    } catch (err) {
+      responseMessage.innerHTML = `
+        <div class="bg-red-100 text-red-800 p-4 rounded shadow mt-4">
+          Ошибка: ${err.message}
+        </div>
+      `;
+    }
+  });
+</script>
+
+</body>
+</html>
